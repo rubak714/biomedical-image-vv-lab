@@ -10,17 +10,16 @@ and completely different method disagrees.
 from __future__ import annotations
 
 import functools
-import json
 from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.optimize import minimize
+from skimage.measure import regionprops_table
 
 from vvlab.degrade import signal_range
 from vvlab.metrics import score
 
-GATE_FILE = Path(__file__).resolve().parents[2] / "models" / "gate.json"
+GATE_FILE = Path(__file__).resolve().parents[2] / "models" / "gate.npz"
 
 # name: what a person reads when this sign is the reason for a stop
 SIGNS = {
@@ -34,12 +33,39 @@ SIGNS = {
     "area_disagree": "the second method finds a different stained area",
     "log_count": "the number of nuclei is unusual",
     "rough": "the outlines are ragged",
+    "log_area": "the nuclei have an unusual size",
+    "area_spread": "the nuclei differ a lot in size",
+    "roundness": "the shapes have dents, as if nuclei were joined",
+    "worst_roundness": "some shapes have deep dents, as if nuclei were joined",
+    "sure": "the network is not sure about the nuclei",
+    "worst_sure": "the network is not sure about some nuclei",
+    "sure_inside": "the network sees more border than nucleus",
+    "worst_contrast": "some nuclei hardly stand out from the background",
+    "contrast_spread": "the nuclei differ a lot in brightness",
 }
 IMAGE_SIGNS = ("noise", "sharpness", "log_range", "saturated", "uneven")
 
 
+def object_signs(image: np.ndarray, p: np.ndarray, labels: np.ndarray, s: float) -> list[float]:
+    """Look at each found nucleus: size, dents, certainty and contrast."""
+    n = int(labels.max())
+    if n == 0:
+        return [0.0] * 9
+    flat = labels.ravel()
+    area = np.bincount(flat, minlength=n + 1)[1:].astype(float)
+    sure = np.bincount(flat, 1 - p[0].ravel(), minlength=n + 1)[1:] / area
+    inside = np.bincount(flat, p[1].ravel(), minlength=n + 1)[1:] / area
+    shape = regionprops_table(labels, image, properties=("solidity", "intensity_mean"))
+    background = np.median(image[labels == 0]) if (labels == 0).any() else 0
+    contrast = (shape["intensity_mean"] - background) / s
+    solid = shape["solidity"]
+    return [np.log(np.median(area)), np.log(area).std(), solid.mean(), np.percentile(solid, 10),
+            sure.mean(), np.percentile(sure, 10), inside.mean(), np.percentile(contrast, 10),
+            contrast.std()]  # fmt: skip
+
+
 def signs(image: np.ndarray, p: np.ndarray, labels: np.ndarray, second: np.ndarray) -> dict:
-    """Measure the ten warning signs for one image and its result."""
+    """Measure the 19 warning signs for one image and its result."""
     x = image.astype(np.float32)
     s = signal_range(image)
     fine = x - cv2.GaussianBlur(x, (0, 0), 1)
@@ -53,7 +79,7 @@ def signs(image: np.ndarray, p: np.ndarray, labels: np.ndarray, second: np.ndarr
     n = int(labels.max())
     edge = cv2.morphologyEx(found.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
     area = found.sum() / n if n else 0.0
-    return {
+    whole = {
         "noise": float(np.log(1.4826 * np.median(np.abs(fine)) / s + 0.002)),
         "sharpness": float(np.log(np.percentile(slope, 99) / s + 0.002)),
         "log_range": float(np.log(s)),
@@ -65,49 +91,55 @@ def signs(image: np.ndarray, p: np.ndarray, labels: np.ndarray, second: np.ndarr
         "log_count": float(np.log1p(n)),
         "rough": float(edge.sum() / n / np.sqrt(area)) if n else 0.0,
     }
+    each = object_signs(image, p, labels, s)
+    return whole | {k: float(v) for k, v in zip(list(SIGNS)[10:], each, strict=True)}
 
 
-def fit(rows: np.ndarray, failed: np.ndarray, names: list[str], strength: float = 1.0) -> dict:
-    """Logistic regression: one weight per sign, so every decision can be explained."""
-    mean, spread = rows.mean(0), rows.std(0) + 1e-9
-    z = (rows - mean) / spread
-    y = np.where(failed, 1.0, -1.0)
-
-    def cost(w):
-        margin = y * (z @ w[:-1] + w[-1])
-        pull = -y / (1 + np.exp(np.clip(margin, -500, 500)))
-        value = np.logaddexp(0, -margin).sum() + strength * (w[:-1] ** 2).sum() / 2
-        return value, np.append(z.T @ pull + strength * w[:-1], pull.sum())
-
-    w = minimize(cost, np.zeros(len(names) + 1), jac=True, method="L-BFGS-B").x
-    return {"names": names, "mean": mean.tolist(), "spread": spread.tolist(),
-            "weights": w[:-1].tolist(), "bias": float(w[-1])}  # fmt: skip
+def limit_for(expected: np.ndarray, failed: np.ndarray, catch: float) -> float:
+    """The lowest limit that still stops the wanted share of failed results."""
+    ordered = np.sort(expected[failed])
+    return float(ordered[int(np.ceil(catch * len(ordered))) - 1])
 
 
-def risk(gate: dict, rows: np.ndarray) -> np.ndarray:
-    """Estimated chance, 0 to 1, that a result has failed."""
-    z = (np.atleast_2d(rows) - gate["mean"]) / np.array(gate["spread"])
-    return 1 / (1 + np.exp(-np.clip(z @ np.array(gate["weights"]) + gate["bias"], -500, 500)))
+def expected_f1(gate: dict, rows: np.ndarray) -> np.ndarray:
+    """Estimate the quality of a result from its warning signs.
 
-
-def limit_for(chance: np.ndarray, failed: np.ndarray, catch: float) -> float:
-    """The highest limit that still stops the wanted share of failed results."""
-    ordered = np.sort(chance[failed])
-    return float(ordered[int(np.floor((1 - catch) * len(ordered)))])
+    The estimate is the average of many small decision trees. Each tree asks questions
+    such as "is noise above 0.1?" until it reaches an answer.
+    """
+    rows = np.atleast_2d(rows)
+    total = np.zeros(len(rows))
+    everyone = np.arange(len(rows))
+    for root in gate["roots"]:
+        at = np.full(len(rows), root)
+        while (asking := gate["left"][at] >= 0).any():
+            low = rows[everyone, gate["sign"][at]].astype(np.float32) <= gate["cut"][at]
+            step = np.where(low, gate["left"][at], gate["right"][at])
+            at = np.where(asking, step, at)
+        total += gate["value"][at]
+    return total / len(gate["roots"])
 
 
 @functools.lru_cache(maxsize=2)
 def load_gate(path: str = str(GATE_FILE)) -> dict:
-    return json.loads(Path(path).read_text())
+    # allow_pickle stays off: a stored gate must never be able to run code.
+    with np.load(path, allow_pickle=False) as stored:
+        return {k: stored[k] for k in stored.files}
 
 
 def decide(found: dict, gate: dict | None = None) -> dict:
     """Release or stop one result, with the strongest reasons first."""
     gate = gate or load_gate()
-    row = np.array([found[n] for n in gate["names"]])
-    chance = float(risk(gate, row)[0])
-    push = (row - gate["mean"]) / np.array(gate["spread"]) * np.array(gate["weights"])
-    stop = chance >= gate["limit"]
-    why = [SIGNS[gate["names"][i]] for i in np.argsort(-push)[:2] if push[i] > 0]
-    return {"decision": "STOP" if stop else "RELEASE", "risk": round(chance, 4),
-            "limit": gate["limit"], "reasons": why if stop else []}  # fmt: skip
+    row = np.array([found[n] for n in SIGNS])
+    expected = float(expected_f1(gate, row)[0])
+    stop = expected <= float(gate["limit"])
+    why = []
+    if stop:
+        # Which sign hurts most? Replace each one by its typical value and look what improves.
+        trial = np.tile(row, (len(row), 1))
+        np.fill_diagonal(trial, gate["typical"])
+        gain = expected_f1(gate, trial) - expected
+        names = list(SIGNS)
+        why = [SIGNS[names[i]] for i in np.argsort(-gain)[:2] if gain[i] > 0]
+    return {"decision": "STOP" if stop else "RELEASE", "expected_f1": round(expected, 4),
+            "limit": round(float(gate["limit"]), 4), "reasons": why}  # fmt: skip

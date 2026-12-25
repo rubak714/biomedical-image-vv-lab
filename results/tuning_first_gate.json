@@ -1,0 +1,109 @@
+{
+  "results": 2475,
+  "failed": 367,
+  "versions": {
+    "image signs only": {
+      "failures_caught": 0.9319,
+      "good_refused": 0.8582
+    },
+    "network doubt only": {
+      "failures_caught": 0.9319,
+      "good_refused": 0.7538
+    },
+    "second method only": {
+      "failures_caught": 0.9319,
+      "good_refused": 0.9028
+    },
+    "all ten signs": {
+      "failures_caught": 0.9319,
+      "good_refused": 0.5939
+    }
+  },
+  "unknown_fault": {
+    "camera_noise": {
+      "failed": 50,
+      "caught_known": 0.98,
+      "caught_unknown": 1.0
+    },
+    "few_photons": {
+      "failed": 27,
+      "caught_known": 1.0,
+      "caught_unknown": 1.0
+    },
+    "defocus": {
+      "failed": 67,
+      "caught_known": 0.9701,
+      "caught_unknown": 0.2687
+    },
+    "dim_lamp": {
+      "failed": 30,
+      "caught_known": 0.6667,
+      "caught_unknown": 0.7667
+    },
+    "uneven_light": {
+      "failed": 26,
+      "caught_known": 0.7308,
+      "caught_unknown": 0.9615
+    },
+    "overexposed": {
+      "failed": 121,
+      "caught_known": 0.9917,
+      "caught_unknown": 1.0
+    },
+    "haze": {
+      "failed": 14,
+      "caught_known": 0.7857,
+      "caught_unknown": 1.0
+    },
+    "debris": {
+      "failed": 30,
+      "caught_known": 1.0,
+      "caught_unknown": 0.9667
+    }
+  },
+  "drift": {
+    "2.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 1.0,
+      "false_alarm": 0.3725,
+      "median_images_of_notice": 25.0
+    },
+    "2.5": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9924,
+      "false_alarm": 0.1575,
+      "median_images_of_notice": 23.5
+    },
+    "3.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9886,
+      "false_alarm": 0.0625,
+      "median_images_of_notice": 22.0
+    },
+    "3.5": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9773,
+      "false_alarm": 0.015,
+      "median_images_of_notice": 21.0
+    },
+    "4.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9508,
+      "false_alarm": 0.005,
+      "median_images_of_notice": 20.0
+    },
+    "5.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9053,
+      "false_alarm": 0.0,
+      "median_images_of_notice": 18.0
+    }
+  },
+  "drift_limit": 3.5
+}
