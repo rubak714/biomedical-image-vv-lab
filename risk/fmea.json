@@ -1,0 +1,27 @@
+{
+  "note": "Educational exercise. Severity is my judgement of what a wrong number would do to a research conclusion. A manufacturer would rate harm to people with clinical experts.",
+  "scales": {
+    "severity": "1 no effect, 4 repeat the measurement, 7 wrong research conclusion, 9 wrong conclusion that looks right",
+    "occurrence": "from the measured share of failed results while the fault is present at level 1 to 3: over 50% is 9, 30% is 8, 20% is 7, 10% is 6, 5% is 4, 2% is 3, below 2",
+    "detection": "from the measured share of failed results that the gate stops: 99% is 2, 95% is 3, 90% is 4, 80% is 5, 60% is 6, 40% is 7, 20% is 8, below 9. Without a gate it is 10"
+  },
+  "modes": [
+    {"id": "FM-01", "mode": "A file that is not a usable image gets a number", "severity": 7, "judged_before": [5, 9], "judged_after": [1, 2], "control": "Input check with reason codes"},
+    {"id": "FM-02", "mode": "Nuclei are missed although the image is fine", "severity": 7, "fault": "clean", "control": "Trained network, checked by a second method"},
+    {"id": "FM-03", "mode": "Touching nuclei are counted as one", "severity": 7, "judged_before": [8, 9], "judged_after": [4, 6], "control": "The network learns the border as its own class"},
+    {"id": "FM-04", "mode": "Camera noise is taken for nuclei", "severity": 7, "fault": "camera_noise", "control": "Training with noise, quality gate"},
+    {"id": "FM-05", "mode": "Too few photons tear nuclei apart", "severity": 7, "fault": "few_photons", "control": "Training with photon noise, quality gate"},
+    {"id": "FM-06", "mode": "Blur melts nuclei together", "severity": 9, "fault": "defocus", "control": "Training with blur, sharpness sign in the gate"},
+    {"id": "FM-07", "mode": "A weak lamp hides dim nuclei", "severity": 9, "fault": "dim_lamp", "control": "Quality gate and drift warning"},
+    {"id": "FM-08", "mode": "Uneven light turns background into a nucleus", "severity": 7, "fault": "uneven_light", "control": "Training with uneven light, quality gate"},
+    {"id": "FM-09", "mode": "Overexposure swells and joins nuclei", "severity": 9, "fault": "overexposed", "control": "Clipping sign in the gate"},
+    {"id": "FM-10", "mode": "Haze fills the gaps between nuclei", "severity": 7, "fault": "haze", "control": "Training with haze, quality gate"},
+    {"id": "FM-11", "mode": "Dust is counted as a nucleus", "severity": 4, "fault": "debris", "control": "Training with dust, second method"},
+    {"id": "FM-12", "mode": "The gate stops good results until people ignore it", "severity": 7, "judged_before": [7, 5], "judged_after": [5, 4], "control": "A limit for good results that are refused, reasons in plain words"},
+    {"id": "FM-13", "mode": "Another model or version is used and nobody notices", "severity": 7, "judged_before": [5, 9], "judged_after": [2, 2], "control": "Image hash, model hash and version in every record"},
+    {"id": "FM-14", "mode": "The answer is too slow, so people skip the check", "severity": 4, "judged_before": [4, 3], "judged_after": [2, 2], "control": "Time limit is tested"},
+    {"id": "FM-15", "mode": "The scoring itself is wrong", "severity": 9, "judged_before": [4, 9], "judged_after": [2, 3], "control": "Phantoms with a known answer, cases counted by hand"},
+    {"id": "FM-16", "mode": "Somebody uses the result for a diagnosis", "severity": 10, "judged_before": [3, 9], "judged_after": [2, 7], "control": "Research label in every record. A label can be ignored, so this risk stays open"},
+    {"id": "FM-17", "mode": "A new kind of image, for example tissue in colour, gets a confident wrong answer", "severity": 9, "judged_before": [6, 10], "judged_after": [6, 8], "control": "None that is proven. This risk stays open"}
+  ]
+}
