@@ -20,7 +20,7 @@ from vvlab.data import ROOT, load_test
 from vvlab.degrade import FAULTS
 from vvlab.driftstudy import measure_ageing, simulate
 from vvlab.faults import BROKEN_INPUTS
-from vvlab.gate import load_gate, risk
+from vvlab.gate import expected_f1, load_gate
 from vvlab.inputs import InputRefused, check_image
 from vvlab.metrics import wilson
 from vvlab.phantom import draw_phantom
@@ -54,7 +54,7 @@ def live_runs(items):
         runs = [analyse(image, name) for _ in range(3)]
         times += [r.record["seconds"] for r in runs]
         same += all(np.array_equal(r.labels, runs[0].labels)
-                    and r.record["risk"] == runs[0].record["risk"] for r in runs)  # fmt: skip
+                    and r.record["expected_f1"] == runs[0].record["expected_f1"] for r in runs)  # fmt: skip
         complete += all(runs[0].record.get(f) is not None for f in RECORD_FIELDS)
     return {"time_p95_s": float(np.percentile(times, 95)), "time_median_s": float(np.median(times)),
             "repeat_identical": same / len(items), "records_complete": complete / len(items)}  # fmt: skip
@@ -100,7 +100,7 @@ def count_agreement(lines):
 def gate_result(lines):
     mine, rows, failed = table.gate_rows(lines)
     gate = load_gate()
-    stop = risk(gate, rows) >= gate["limit"]
+    stop = expected_f1(gate, rows) <= gate["limit"]
     fault = np.array([x["fault"] for x in mine])
     level = np.array([x["level"] for x in mine])
     out = {

@@ -1,0 +1,151 @@
+"""Write every number into the documents, straight from results/results.json."""
+
+# Code written by Claude (AI). Idea and direction: Rubaiya.
+
+import json
+import re
+
+from vvlab.data import ROOT
+from vvlab.degrade import FAULTS
+
+NAMES = {
+    "otsu": "Otsu",
+    "local": "Local threshold",
+    "watershed": "Otsu and watershed",
+    "unet_clean": "U-Net, clean training",
+    "unet_robust": "**U-Net, spoiled training**",
+}
+HEAD = "<!-- Written by scripts/documents.py. Do not edit by hand. -->\n\n"
+
+
+def show(value, unit):
+    return f"{value:.1%}" if unit == "share" else f"{value:.3f}" + (" s" if unit == "s" else "")
+
+
+def limit(r):
+    sign = {">=": "at least", "<=": "at most"}[r["op"]]
+    return f"{sign} " + (f"{r['limit']:.0%}" if r["unit"] == "share" else f"{r['limit']:.2f}")
+
+
+def mark(r):
+    return "✅ met" if r["passed"] else "❌ not met"
+
+
+def summary(o):
+    g, passed = o["gate"], sum(r["passed"] for r in o["requirements"])
+    m = o["methods"]
+    rows = [
+        ("Requirements met", f"**{passed} of {len(o['requirements'])}**"),
+        ("Nuclei found one by one, F1 on untouched images",
+         f"**{m['unet_robust']['clean_f1']:.3f}** (Otsu: {m['otsu']['clean_f1']:.3f})"),
+        ("The same, average over all spoiled images",
+         (f"**{m['unet_robust']['spoiled_f1']:.3f}** (Otsu: {m['otsu']['spoiled_f1']:.3f}, "
+         f"U-Net with clean training: {m['unet_clean']['spoiled_f1']:.3f})")),
+        ("Failed results stopped by the gate",
+         f"**{g['caught']} of {g['failed']}** ({g['caught'] / g['failed']:.1%})"),
+        ("Good results stopped by mistake",
+         f"{g['good_stopped']} of {g['good']} ({g['good_stopped'] / g['good']:.1%})"),
+        ("Wrong results among those that leave",
+         f"**{g['wrong_among_released']:.1%}** instead of {g['wrong_among_released_before']:.1%}"),
+        ("Broken inputs refused", f"{o['measured']['input_faults_refused']:.0%}"),
+        ("Weak lamp noticed before the first wrong result",
+         f"{o['drift']['warned_first']:.1%} of {o['drift']['runs_with_failure']} simulated runs"),
+        ("Time per image on a CPU, 95th percentile", f"{o['measured']['time_p95_s']:.2f} s"),
+    ]  # fmt: skip
+    return "| Question | Result |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
+
+
+def results(o):
+    g, c, d = o["gate"], o["count"], o["drift"]
+    t = "# 📊 Results\n\n" + HEAD
+    t += (f"{o['images']} test images, 33 versions of each, {g['results']:,} results for every method. "
+          f"Computer: {o['computer']}. Model `{o['model_sha256']}`.\n\n")  # fmt: skip
+    t += "## Requirements\n\n| | Requirement | Limit | Measured |\n|---|---|---|---|\n"
+    for r in o["requirements"]:
+        t += f"| {r['id']} | {r['text']} | {limit(r)} | {show(r['value'], r['unit'])} {mark(r)} |\n"
+    t += "\n## Five methods on untouched images\n\n"
+    t += "| Method | Object F1 | Area, Dice | Count error, median | Merged | Split | F1 on spoiled images |\n"
+    t += "|---|---|---|---|---|---|---|\n"
+    for k, name in NAMES.items():
+        m = o["methods"][k]
+        t += (f"| {name} | {m['clean_f1']:.3f} | {m['clean_dice']:.3f} | {m['clean_count_error']:.1%} "
+              f"| {m['merged']} | {m['split']} | {m['spoiled_f1']:.3f} |\n")  # fmt: skip
+    t += (f"\n**Count against the human count:** {c['nuclei_found']:,} found, {c['nuclei_true']:,} "
+          f"annotated. On average {c['bias']:+.1%} per image, and 95% of the images are expected "
+          f"between {c['low']:+.1%} and {c['high']:+.1%}.\n\n")  # fmt: skip
+    t += "## Damage\n\n![F1 against damage level](assets/robustness.svg)\n\n"
+    t += "F1 of the main method:\n\n| Fault | Untouched | Level 1 | Level 2 | Level 3 | Level 4 |\n|---|---|---|---|---|---|\n"
+    for f, (title, *_) in FAULTS.items():
+        cells = " | ".join(f"{v:.3f}" for v in o["methods"]["unet_robust"]["f1"][f])
+        t += f"| {title} | {cells} |\n"
+    t += "\n## The quality gate\n\n![Failed results stopped by the gate](assets/gate.svg)\n\n"
+    t += "| Images | Failed | Stopped | Good | Stopped by mistake |\n|---|---|---|---|---|\n"
+    for f, x in g["faults"].items():
+        title = "Untouched" if f == "clean" else FAULTS[f][0]
+        t += f"| {title} | {x['failed']} | {x['caught']} | {x['good']} | {x['good_stopped']} |\n"
+    a, b = g["caught_interval"], g["good_stopped_interval"]
+    t += (f"\n95% intervals: {a[0]:.1%} to {a[1]:.1%} of the failed results are stopped, and "
+          f"{b[0]:.1%} to {b[1]:.1%} of the good ones. The 33 versions of one image are related, so "
+          "the true uncertainty is larger than these intervals.\n\n")  # fmt: skip
+    t += (f"## The weak lamp\n\nIn {d['runs']} simulated runs of 80 images, {d['runs_with_failure']} "
+          f"reached a wrong result. The warning came first in {d['warned_first']:.1%} of them, typically "
+          f"{d['median_images_of_notice']:.0f} images earlier. False warnings with a stable lamp: "
+          f"{d['false_alarm']:.1%}.\n")  # fmt: skip
+    return t
+
+
+def traceability(o):
+    t = "# 🔗 Traceability\n\n" + HEAD
+    t += ("From the need to the evidence. The test suite fails if a requirement has no test, or if a "
+          "test names a requirement that does not exist.\n\n")  # fmt: skip
+    t += "| ID | Need | Limit | Result | Automatic tests | Risks |\n|---|---|---|---|---|---|\n"
+    for r in o["requirements"]:
+        tests = "<br>".join(f"`{x}`" for x in r["tests"]) or "missing"
+        t += (f"| {r['id']} | {r['need']} | {r['text']} {limit(r).capitalize()} | "
+              f"{show(r['value'], r['unit'])} {mark(r)} | {tests} | {', '.join(r['risks'])} |\n")  # fmt: skip
+    return t
+
+
+def risks(o):
+    base = json.loads((ROOT / "risk" / "fmea.json").read_text())
+    t = "# ⚠️ What could possibly go wrong?\n\n" + HEAD
+    t += (f"{base['note']}\n\nThe usual FMEA multiplies severity, occurrence and detection. Two of them "
+          "are normally guessed. Here they come from the test wherever 📏 stands, and from judgement "
+          "where 💭 stands.\n\n")  # fmt: skip
+    t += "| ID | Failure mode | | S | O and D before | RPN before | O and D after | RPN after | Control |\n"
+    t += "|---|---|---|---|---|---|---|---|---|\n"
+    for r in sorted(o["risks"], key=lambda r: -r["rpn_after"]):
+        t += (f"| {r['id']} | {r['mode']} | {'📏' if r['measured'] else '💭'} | {r['severity']} | "
+              f"{r['before'][0]}, {r['before'][1]} | {r['rpn_before']} | {r['after'][0]}, {r['after'][1]} | "
+              f"**{r['rpn_after']}** | {r['control']} |\n")  # fmt: skip
+    t += "\n**Before** means plain Otsu without a gate. **After** means the trained network with the gate.\n\n"
+    t += "## Scales\n\n" + "\n".join(
+        f"- **{k.capitalize()}:** {v}" for k, v in base["scales"].items()
+    )
+    t += ("\n\nOccurrence counts how often a fault ruins the result once it is there. How often real "
+          "microscopes have this fault is not known here.\n\n## What this exercise is not\n\n"
+          "ISO 14971 asks for the probability and the severity of **harm to people**, and for a decision "
+          "about the remaining risk against the benefit. An FMEA looks at failures of parts and at how "
+          "easily they are detected. It can feed a risk file, but it does not replace one. "
+          "A low RPN is also no permission: FM-16 and FM-17 stay open whatever the product says.\n")  # fmt: skip
+    return t
+
+
+def main():
+    o = json.loads((ROOT / "results" / "results.json").read_text())
+    docs = ROOT / "docs"
+    (docs / "RESULTS.md").write_text(results(o))
+    (docs / "TRACEABILITY.md").write_text(traceability(o))
+    (docs / "FMEA.md").write_text(risks(o))
+    readme = ROOT / "README.md"
+    if readme.exists():
+        block = f"<!-- results:start -->\n{summary(o)}\n<!-- results:end -->"
+        old = readme.read_text()
+        new = re.sub(
+            r"<!-- results:start -->.*<!-- results:end -->", lambda _: block, old, flags=re.DOTALL
+        )
+        readme.write_text(new)
+
+
+if __name__ == "__main__":
+    main()

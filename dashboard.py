@@ -54,10 +54,12 @@ with try_it:
     record, true_score = result.record, score(truth, result.labels)
 
     if record["decision"] == "RELEASE":
-        st.success(f"RELEASED: {record['count']} nuclei. Estimated risk {record['risk']:.0%}")
+        st.success(
+            f"RELEASED: {record['count']} nuclei. Expected quality {record['expected_f1']:.2f}"
+        )
     else:
         st.error(f"STOPPED, number withheld: {' and '.join(record['reasons'])}. "
-                 f"Estimated risk {record['risk']:.0%}")  # fmt: skip
+                 f"Expected quality {record['expected_f1']:.2f}")  # fmt: skip
 
     left, middle, right = st.columns(3)
     left.image(picture(spoiled), caption="What the camera would deliver", width="stretch")
