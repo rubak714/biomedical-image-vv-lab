@@ -87,8 +87,8 @@ with results_tab:
           "Result": r["value"], "Limit": f"{r['op']} {r['limit']}"} for r in stored["requirements"]],
         hide_index=True, width="stretch",
     )  # fmt: skip
-    st.image(str(ROOT / "docs" / "assets" / "robustness.svg"))
-    st.image(str(ROOT / "docs" / "assets" / "gate.svg"))
+    st.image(str(ROOT / "docs" / "assets" / "robustness.svg"), width="stretch")
+    st.image(str(ROOT / "docs" / "assets" / "gate.svg"), width="stretch")
 with risks_tab:
     st.write("Severity x occurrence x detection. An exercise, not a risk file of a real product.")
     st.dataframe(

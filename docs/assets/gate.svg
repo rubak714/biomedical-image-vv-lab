@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 394" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>Failed results stopped by the gate</title><rect width="860" height="394" rx="12" fill="#ffffff"/>
+<text x="30.0" y="36.0" font-size="19" fill="#191919" text-anchor="start" font-weight="600">Which wrong results does the gate stop?</text>
+<text x="30.0" y="58.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">304 failed results from 1650 images, by fault. Four damage levels each.</text>
+<rect x="30" y="74" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="48.0" y="85.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">stopped</text>
+<rect x="120" y="74" width="12" height="12" rx="3" fill="#ec4647"/>
+<text x="138.0" y="85.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">slipped through</text>
+<text x="190.0" y="123.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Overexposed</text>
+<rect x="200" y="108" width="495.2" height="20" rx="3" fill="#00b894"/>
+<rect x="697.2" y="108" width="24.8" height="20" rx="3" fill="#ec4647"/>
+<text x="732.0" y="123.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">80 of 84</text>
+<text x="190.0" y="157.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Camera noise</text>
+<rect x="200" y="142" width="266.2" height="20" rx="3" fill="#00b894"/>
+<rect x="468.2" y="142" width="43.3" height="20" rx="3" fill="#ec4647"/>
+<text x="521.5" y="157.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">43 of 50</text>
+<text x="190.0" y="191.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Out of focus</text>
+<rect x="200" y="176" width="272.4" height="20" rx="3" fill="#00b894"/>
+<rect x="474.4" y="176" width="31.0" height="20" rx="3" fill="#ec4647"/>
+<text x="515.3" y="191.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">44 of 49</text>
+<text x="190.0" y="225.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Too few photons</text>
+<rect x="200" y="210" width="154.8" height="20" rx="3" fill="#00b894"/>
+<rect x="356.8" y="210" width="31.0" height="20" rx="3" fill="#ec4647"/>
+<text x="397.7" y="225.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">25 of 30</text>
+<text x="190.0" y="259.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Uneven light</text>
+<rect x="200" y="244" width="148.6" height="20" rx="3" fill="#00b894"/>
+<rect x="350.6" y="244" width="18.6" height="20" rx="3" fill="#ec4647"/>
+<text x="379.1" y="259.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">24 of 27</text>
+<text x="190.0" y="293.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Dim lamp</text>
+<rect x="200" y="278" width="117.6" height="20" rx="3" fill="#00b894"/>
+<rect x="319.6" y="278" width="43.3" height="20" rx="3" fill="#ec4647"/>
+<text x="373.0" y="293.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">19 of 26</text>
+<text x="190.0" y="327.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Dust and fibres</text>
+<rect x="200" y="312" width="123.8" height="20" rx="3" fill="#00b894"/>
+<rect x="325.8" y="312" width="12.4" height="20" rx="3" fill="#ec4647"/>
+<text x="348.2" y="327.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">20 of 22</text>
+<text x="190.0" y="361.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Background haze</text>
+<rect x="200" y="346" width="61.9" height="20" rx="3" fill="#00b894"/>
+<rect x="263.9" y="346" width="24.8" height="20" rx="3" fill="#ec4647"/>
+<text x="298.7" y="361.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">10 of 14</text>
+</svg>
