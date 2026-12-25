@@ -83,7 +83,7 @@ def predict(image: np.ndarray, model: SmallUNet) -> np.ndarray:
     return p[:, :h, :w]
 
 
-def to_labels(p: np.ndarray, seed_limit: float = 0.6, mask_limit: float = 0.5) -> np.ndarray:
+def to_labels(p: np.ndarray, seed_limit: float = 0.7, mask_limit: float = 0.5) -> np.ndarray:
     """Turn probabilities into numbered nuclei. The sure inside parts are the seeds."""
     mask = 1 - p[0] > mask_limit
     seeds = drop_small(ndi.label(p[1] > seed_limit)[0], 8)
