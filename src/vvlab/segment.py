@@ -62,7 +62,7 @@ def otsu_watershed(image: np.ndarray) -> np.ndarray:
     )
     # The seeds should be about one nucleus apart, and nuclei differ a lot between images.
     typical = float(np.median(ndi.maximum(depth, ndi.label(mask)[0], range(1, mask.max() + 1))))
-    gap = max(3, int(round(typical)))
+    gap = max(3, round(typical))
     peaks = peak_local_max(depth, min_distance=gap, labels=mask.astype(int), exclude_border=False)
     seeds = np.zeros(image.shape, np.int32)
     seeds[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
