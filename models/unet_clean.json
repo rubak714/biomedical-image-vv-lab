@@ -1,0 +1,57 @@
+{
+  "kind": "clean",
+  "epochs": 40,
+  "images": 372,
+  "tuning_images": 75,
+  "seed": 7,
+  "log": [
+    {
+      "epoch": 5,
+      "loss": 0.192,
+      "tuning_f1": 0.8546,
+      "minutes": 2.3
+    },
+    {
+      "epoch": 10,
+      "loss": 0.1323,
+      "tuning_f1": 0.8221,
+      "minutes": 4.5
+    },
+    {
+      "epoch": 15,
+      "loss": 0.1116,
+      "tuning_f1": 0.8439,
+      "minutes": 6.7
+    },
+    {
+      "epoch": 20,
+      "loss": 0.1101,
+      "tuning_f1": 0.8504,
+      "minutes": 8.9
+    },
+    {
+      "epoch": 25,
+      "loss": 0.1094,
+      "tuning_f1": 0.8527,
+      "minutes": 11.1
+    },
+    {
+      "epoch": 30,
+      "loss": 0.1027,
+      "tuning_f1": 0.8603,
+      "minutes": 13.3
+    },
+    {
+      "epoch": 35,
+      "loss": 0.1027,
+      "tuning_f1": 0.8622,
+      "minutes": 15.4
+    },
+    {
+      "epoch": 40,
+      "loss": 0.1004,
+      "tuning_f1": 0.8573,
+      "minutes": 17.7
+    }
+  ]
+}

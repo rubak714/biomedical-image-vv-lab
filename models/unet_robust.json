@@ -1,0 +1,57 @@
+{
+  "kind": "robust",
+  "epochs": 40,
+  "images": 372,
+  "tuning_images": 75,
+  "seed": 7,
+  "log": [
+    {
+      "epoch": 5,
+      "loss": 0.2312,
+      "tuning_f1": 0.8759,
+      "minutes": 2.4
+    },
+    {
+      "epoch": 10,
+      "loss": 0.1553,
+      "tuning_f1": 0.8489,
+      "minutes": 4.7
+    },
+    {
+      "epoch": 15,
+      "loss": 0.1325,
+      "tuning_f1": 0.869,
+      "minutes": 6.9
+    },
+    {
+      "epoch": 20,
+      "loss": 0.1234,
+      "tuning_f1": 0.8821,
+      "minutes": 9.2
+    },
+    {
+      "epoch": 25,
+      "loss": 0.1204,
+      "tuning_f1": 0.887,
+      "minutes": 11.5
+    },
+    {
+      "epoch": 30,
+      "loss": 0.1086,
+      "tuning_f1": 0.9,
+      "minutes": 13.7
+    },
+    {
+      "epoch": 35,
+      "loss": 0.1061,
+      "tuning_f1": 0.8995,
+      "minutes": 16.0
+    },
+    {
+      "epoch": 40,
+      "loss": 0.1075,
+      "tuning_f1": 0.8989,
+      "minutes": 18.3
+    }
+  ]
+}
