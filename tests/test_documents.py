@@ -43,7 +43,8 @@ def test_document_matches_the_stored_numbers(name, write):
 
 
 def test_readme_matches_the_stored_numbers():
-    assert documents.summary(STORED) in (ROOT / "README.md").read_text()
+    page = (ROOT / "README.md").read_text()
+    assert documents.summary(STORED) in page and documents.honest(STORED) in page
 
 
 def test_links_in_the_documents_lead_somewhere():
