@@ -1,0 +1,14 @@
+{
+  "19 signs": {
+    "failures_caught": 0.9019,
+    "good_refused": 0.277
+  },
+  "second looks only": {
+    "failures_caught": 0.9019,
+    "good_refused": 0.5123
+  },
+  "19 signs and second looks": {
+    "failures_caught": 0.9019,
+    "good_refused": 0.2908
+  }
+}
