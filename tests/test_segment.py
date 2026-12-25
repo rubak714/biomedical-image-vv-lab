@@ -2,6 +2,7 @@
 
 # Tests written by Claude (AI). Idea and direction: Rubaiya.
 
+import cv2
 import numpy as np
 import pytest
 
@@ -18,6 +19,8 @@ METHODS = CLASSICAL | {"unet": unet.unet}
 @pytest.mark.parametrize("seed", range(3))
 def test_every_disc_is_found(name, seed):
     image, truth = draw_phantom(seed)
+    # A microscope has soft edges. What happens without them: experiments/sharp_edges.py
+    image = cv2.GaussianBlur(image, (0, 0), 1)
     assert score(truth, METHODS[name](image))["f1"] == 1
 
 

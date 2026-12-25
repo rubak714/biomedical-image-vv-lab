@@ -1,0 +1,32 @@
+{
+  "0": {
+    "network_area_error": -0.4058,
+    "second_method_area_error": -0.0002,
+    "released": 0,
+    "images": 20
+  },
+  "0.5": {
+    "network_area_error": -0.2726,
+    "second_method_area_error": -0.0002,
+    "released": 0,
+    "images": 20
+  },
+  "1.0": {
+    "network_area_error": -0.0236,
+    "second_method_area_error": -0.0002,
+    "released": 20,
+    "images": 20
+  },
+  "1.5": {
+    "network_area_error": 0.0254,
+    "second_method_area_error": 0.0098,
+    "released": 20,
+    "images": 20
+  },
+  "2.0": {
+    "network_area_error": 0.1153,
+    "second_method_area_error": 0.0197,
+    "released": 20,
+    "images": 20
+  }
+}
