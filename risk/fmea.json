@@ -1,7 +1,7 @@
 {
   "note": "Educational exercise. Severity is my judgement of what a wrong number would do to a research conclusion. A manufacturer would rate harm to people with clinical experts.",
   "scales": {
-    "severity": "1 no effect, 4 repeat the measurement, 7 wrong research conclusion, 9 wrong conclusion that looks right",
+    "severity": "1 no effect, 4 repeat the measurement, 7 wrong research conclusion, 9 wrong conclusion that looks right, 10 harm to a person",
     "occurrence": "from the measured share of failed results while the fault is present at level 1 to 3: over 50% is 9, 30% is 8, 20% is 7, 10% is 6, 5% is 4, 2% is 3, below 2",
     "detection": "from the measured share of failed results that the gate stops: 99% is 2, 95% is 3, 90% is 4, 80% is 5, 60% is 6, 40% is 7, 20% is 8, below 9. Without a gate it is 10"
   },

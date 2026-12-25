@@ -44,15 +44,37 @@ def summary(o):
         ("Failed results stopped by the gate",
          f"**{g['caught']} of {g['failed']}** ({g['caught'] / g['failed']:.1%})"),
         ("Good results stopped by mistake",
-         f"{g['good_stopped']} of {g['good']} ({g['good_stopped'] / g['good']:.1%})"),
+         f"{g['good_stopped']} of {g['good']:,} ({g['good_stopped'] / g['good']:.1%})"),
         ("Wrong results among those that leave",
          f"**{g['wrong_among_released']:.1%}** instead of {g['wrong_among_released_before']:.1%}"),
         ("Broken inputs refused", f"{o['measured']['input_faults_refused']:.0%}"),
         ("Weak lamp noticed before the first wrong result",
-         f"{o['drift']['warned_first']:.1%} of {o['drift']['runs_with_failure']} simulated runs"),
+         f"{o['drift']['warned_first']:.0%} of {o['drift']['runs_with_failure']} simulated runs"),
         ("Time per image on a CPU, 95th percentile", f"{o['measured']['time_p95_s']:.2f} s"),
     ]  # fmt: skip
     return "| Question | Result |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
+
+
+WHY = {
+    "REQ-04": "The network counts too few. Most missed nuclei are seen, but joined with a neighbour or "
+    "badly outlined. The ones it does not see at all are mostly small",
+    "REQ-06": "The limit was set on the tuning images, and new images were a little harder",
+    "REQ-07": "The gate is safe but too strict. This is the biggest open problem",
+    "REQ-10": "The network has only seen the soft edges of a microscope and shrinks drawn discs with "
+    "razor-sharp edges. The gate stopped all 20 of them",
+    "REQ-13": "With only 20 images to learn what is normal, chance looks like drift too often",
+}
+
+
+def honest(o):
+    missed = [r for r in o["requirements"] if not r["passed"]]
+    t = f"**{len(missed)} of {len(o['requirements'])} requirements are not met**, and I leave them "
+    t += "in the table. Moving a limit after the test would be easy and worthless.\n\n"
+    t += "| Not met | Limit | Measured | Why |\n|---|---|---|---|\n"
+    for r in missed:
+        t += (f"| {r['text']} | {limit(r)} | {show(r['value'], r['unit'])} | "
+              f"{WHY.get(r['id'], 'not explained yet')} |\n")  # fmt: skip
+    return t.rstrip()
 
 
 def results(o):
@@ -139,12 +161,12 @@ def main():
     (docs / "FMEA.md").write_text(risks(o))
     readme = ROOT / "README.md"
     if readme.exists():
-        block = f"<!-- results:start -->\n{summary(o)}\n<!-- results:end -->"
-        old = readme.read_text()
-        new = re.sub(
-            r"<!-- results:start -->.*<!-- results:end -->", lambda _: block, old, flags=re.DOTALL
-        )
-        readme.write_text(new)
+        page = readme.read_text()
+        for name, words in (("results", summary(o)), ("honest", honest(o))):
+            start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+            block = f"{start}\n{words}\n{end}"
+            page = re.sub(f"{start}.*{end}", lambda _, new=block: new, page, flags=re.DOTALL)
+        readme.write_text(page)
 
 
 if __name__ == "__main__":
