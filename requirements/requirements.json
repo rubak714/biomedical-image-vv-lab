@@ -1,0 +1,23 @@
+{
+  "note": "Written and committed before any method was run on the test images. The limits are engineering judgement for an educational prototype. They are not clinical limits.",
+  "definitions": {
+    "good result": "object F1 of at least 0.70 at IoU 0.5",
+    "failed result": "object F1 below 0.70 at IoU 0.5",
+    "clean": "the test image as published, with nothing added"
+  },
+  "requirements": [
+    {"id": "REQ-01", "need": "Nobody gets a number from a file that is not a usable image.", "text": "Refuse unusable input with a reason code.", "measure": "input_faults_refused", "op": ">=", "limit": 1.0, "unit": "share", "risks": ["FM-01"]},
+    {"id": "REQ-02", "need": "Nuclei are found one by one.", "text": "Mean object F1 (IoU 0.5) on clean test images.", "measure": "clean_f1", "op": ">=", "limit": 0.85, "unit": "score", "risks": ["FM-02", "FM-03"]},
+    {"id": "REQ-03", "need": "The stained area is right.", "text": "Mean foreground Dice on clean test images.", "measure": "clean_dice", "op": ">=", "limit": 0.90, "unit": "score", "risks": ["FM-02"]},
+    {"id": "REQ-04", "need": "The cell count can be trusted.", "text": "Median absolute count error on clean test images.", "measure": "clean_count_error", "op": "<=", "limit": 0.05, "unit": "share", "risks": ["FM-02", "FM-03"]},
+    {"id": "REQ-05", "need": "Everyday image faults do not ruin the result.", "text": "Largest loss of mean F1 over all eight faults at level 2.", "measure": "worst_f1_loss_level2", "op": "<=", "limit": 0.10, "unit": "score", "risks": ["FM-04", "FM-05", "FM-06", "FM-07", "FM-08", "FM-09", "FM-10", "FM-11"]},
+    {"id": "REQ-06", "need": "A wrong result does not leave quietly.", "text": "Share of failed results that the quality gate stops.", "measure": "gate_failures_caught", "op": ">=", "limit": 0.90, "unit": "share", "risks": ["FM-04", "FM-05", "FM-06", "FM-07", "FM-08", "FM-09", "FM-10", "FM-11"]},
+    {"id": "REQ-07", "need": "The gate does not annoy people until they switch it off.", "text": "Share of good results that the quality gate stops by mistake.", "measure": "gate_good_refused", "op": "<=", "limit": 0.10, "unit": "share", "risks": ["FM-12"]},
+    {"id": "REQ-08", "need": "The same image gives the same answer.", "text": "Share of repeated runs with a bit-identical result.", "measure": "repeat_identical", "op": ">=", "limit": 1.0, "unit": "share", "risks": ["FM-13"]},
+    {"id": "REQ-09", "need": "The answer arrives while the person is still at the bench.", "text": "95th percentile of time per image on a CPU.", "measure": "time_p95_s", "op": "<=", "limit": 2.0, "unit": "s", "risks": ["FM-14"]},
+    {"id": "REQ-10", "need": "The ruler itself is right.", "text": "Largest area error on drawn phantoms with known size.", "measure": "phantom_area_error", "op": "<=", "limit": 0.02, "unit": "share", "risks": ["FM-15"]},
+    {"id": "REQ-11", "need": "A result can be traced back months later.", "text": "Share of records that hold image hash, model hash, version, method, gate decision and research-use label.", "measure": "records_complete", "op": ">=", "limit": 1.0, "unit": "share", "risks": ["FM-13", "FM-16"]},
+    {"id": "REQ-12", "need": "A slowly ageing lamp is noticed before the results go wrong.", "text": "Share of simulated ageing runs where the drift warning comes before the first failed result.", "measure": "drift_warned_first", "op": ">=", "limit": 0.90, "unit": "share", "risks": ["FM-07"]},
+    {"id": "REQ-13", "need": "The drift warning stays quiet when nothing drifts.", "text": "Share of stable runs with a false drift warning.", "measure": "drift_false_alarm", "op": "<=", "limit": 0.05, "unit": "share", "risks": ["FM-12"]}
+  ]
+}
