@@ -25,7 +25,7 @@ def download(target: Path = RAW_DIR) -> Path:
     folder = target / "dsb2018"
     if folder.exists():
         return folder
-    with urllib.request.urlopen(URL, timeout=120) as reply:  # noqa: S310, fixed https address
+    with urllib.request.urlopen(URL, timeout=120) as reply:
         blob = reply.read()
     found = hashlib.sha256(blob).hexdigest()
     if found != SHA256:

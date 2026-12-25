@@ -1,7 +1,7 @@
 """Train the network twice: once on clean images, once on images spoiled on purpose.
 
-    python scripts/train_unet.py clean
-    python scripts/train_unet.py robust
+python scripts/train_unet.py clean
+python scripts/train_unet.py robust
 """
 
 # Code written by Claude (AI). Idea and direction: Rubaiya.
