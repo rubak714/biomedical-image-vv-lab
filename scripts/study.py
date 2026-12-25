@@ -10,6 +10,7 @@ import argparse
 import csv
 from concurrent.futures import ProcessPoolExecutor
 
+import cv2
 import torch
 
 from vvlab import unet
@@ -25,7 +26,9 @@ KEEP = ("f1", "dice", "count_true", "count_found", "count_error", "merged", "spl
 def one_image(job):
     """All 33 versions of one image: clean, and eight faults in four levels."""
     number, name, image, truth = job
+    # One thread per process. Otherwise four processes fight over the same four cores.
     torch.set_num_threads(1)
+    cv2.setNumThreads(1)
     lines = []
     for fault, level in [("clean", 0)] + [(f, v) for f in FAULTS for v in LEVELS]:
         spoiled = degrade(image, fault, level, seed=number * 100 + level)
