@@ -1,0 +1,139 @@
+{
+  "results": 2475,
+  "failed": 367,
+  "versions": {
+    "image signs only": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.4962
+    },
+    "network doubt only": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.5664
+    },
+    "second method only": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.4379
+    },
+    "shape and size only": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.5968
+    },
+    "all 19 signs": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.277
+    }
+  },
+  "price": {
+    "0.7": {
+      "failures_caught": 0.7003,
+      "good_refused": 0.0593
+    },
+    "0.8": {
+      "failures_caught": 0.8011,
+      "good_refused": 0.1025
+    },
+    "0.85": {
+      "failures_caught": 0.8501,
+      "good_refused": 0.1589
+    },
+    "0.9": {
+      "failures_caught": 0.9019,
+      "good_refused": 0.277
+    },
+    "0.95": {
+      "failures_caught": 0.951,
+      "good_refused": 0.6807
+    },
+    "0.99": {
+      "failures_caught": 0.9918,
+      "good_refused": 0.9227
+    }
+  },
+  "unknown_fault": {
+    "camera_noise": {
+      "failed": 50,
+      "caught_known": 0.92,
+      "caught_unknown": 0.92
+    },
+    "few_photons": {
+      "failed": 27,
+      "caught_known": 0.8889,
+      "caught_unknown": 0.8519
+    },
+    "defocus": {
+      "failed": 67,
+      "caught_known": 0.9403,
+      "caught_unknown": 0.2985
+    },
+    "dim_lamp": {
+      "failed": 30,
+      "caught_known": 0.8667,
+      "caught_unknown": 0.8333
+    },
+    "uneven_light": {
+      "failed": 26,
+      "caught_known": 0.8077,
+      "caught_unknown": 0.9615
+    },
+    "overexposed": {
+      "failed": 121,
+      "caught_known": 0.9835,
+      "caught_unknown": 0.9669
+    },
+    "haze": {
+      "failed": 14,
+      "caught_known": 0.5,
+      "caught_unknown": 0.5
+    },
+    "debris": {
+      "failed": 30,
+      "caught_known": 0.8,
+      "caught_unknown": 0.8333
+    }
+  },
+  "drift": {
+    "2.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 1.0,
+      "false_alarm": 0.3725,
+      "median_images_of_notice": 25.0
+    },
+    "2.5": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9924,
+      "false_alarm": 0.1575,
+      "median_images_of_notice": 23.5
+    },
+    "3.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9886,
+      "false_alarm": 0.0625,
+      "median_images_of_notice": 22.0
+    },
+    "3.5": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9773,
+      "false_alarm": 0.015,
+      "median_images_of_notice": 21.0
+    },
+    "4.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9508,
+      "false_alarm": 0.005,
+      "median_images_of_notice": 20.0
+    },
+    "5.0": {
+      "runs": 400,
+      "runs_with_failure": 264,
+      "warned_first": 0.9053,
+      "false_alarm": 0.0,
+      "median_images_of_notice": 18.0
+    }
+  },
+  "drift_limit": 3.5
+}
