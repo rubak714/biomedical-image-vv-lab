@@ -1,0 +1,34 @@
+{
+  "nuclei": 2460,
+  "missed": 419,
+  "not_seen_at_all": 74,
+  "small_among_unseen": 0.878,
+  "small_among_found": 0.093,
+  "missed_by_brightness": {
+    "0.0 to 0.2": {
+      "nuclei": 211,
+      "missed": 0.318,
+      "not_seen_at_all": 0.194
+    },
+    "0.2 to 0.4": {
+      "nuclei": 1013,
+      "missed": 0.181,
+      "not_seen_at_all": 0.021
+    },
+    "0.4 to 0.6": {
+      "nuclei": 796,
+      "missed": 0.124,
+      "not_seen_at_all": 0.004
+    },
+    "0.6 to 0.8": {
+      "nuclei": 343,
+      "missed": 0.143,
+      "not_seen_at_all": 0.006
+    },
+    "0.8 to 9.0": {
+      "nuclei": 97,
+      "missed": 0.216,
+      "not_seen_at_all": 0.072
+    }
+  }
+}
