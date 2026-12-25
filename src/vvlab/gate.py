@@ -43,6 +43,13 @@ SIGNS = {
     "worst_contrast": "some nuclei hardly stand out from the background",
     "contrast_spread": "the nuclei differ a lot in brightness",
 }
+# The same sign can be too low instead of too high, and that means something else.
+TOO_LOW = {
+    "noise": "the image is unusually smooth, as if out of focus",
+    "log_range": "the image is dim",
+    "log_count": "very few nuclei were found",
+    "log_area": "the nuclei are unusually small",
+}
 IMAGE_SIGNS = ("noise", "sharpness", "log_range", "saturated", "uneven")
 
 
@@ -140,6 +147,9 @@ def decide(found: dict, gate: dict | None = None) -> dict:
         np.fill_diagonal(trial, gate["typical"])
         gain = expected_f1(gate, trial) - expected
         names = list(SIGNS)
-        why = [SIGNS[names[i]] for i in np.argsort(-gain)[:2] if gain[i] > 0]
+        for i in np.argsort(-gain)[:2]:
+            if gain[i] > 0:
+                words = TOO_LOW if row[i] < gate["typical"][i] else {}
+                why.append(words.get(names[i], SIGNS[names[i]]))
     return {"decision": "STOP" if stop else "RELEASE", "expected_f1": round(expected, 4),
             "limit": round(float(gate["limit"]), 4), "reasons": why}  # fmt: skip

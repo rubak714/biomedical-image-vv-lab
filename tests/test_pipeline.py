@@ -49,7 +49,7 @@ def test_one_changed_pixel_gives_another_image_hash():
 
 @pytest.mark.req("REQ-06")
 def test_ruined_images_are_stopped_and_their_numbers_withheld():
-    stopped = [analyse(degrade(x, "few_photons", 4, 1)).record for _, x, _ in ITEMS[:5]]
+    stopped = [analyse(degrade(x, "overexposed", 4, 1)).record for _, x, _ in ITEMS[:5]]
     for record in stopped:
         if record["decision"] == "STOP":
             assert record["count"] is None and record["median_area_px"] is None
@@ -77,6 +77,13 @@ def test_one_tree_by_hand():
     stopped = decide(grainy, gate)
     assert stopped["decision"] == "STOP" and stopped["expected_f1"] == 0.2
     assert stopped["reasons"] == ["the image is grainy"]
+
+
+def test_a_blurred_image_is_not_called_grainy():
+    # Found on a screenshot: the stop was right, but the reason said the opposite.
+    reasons = [analyse(degrade(x, "defocus", 4, 1)).record["reasons"] for _, x, _ in ITEMS[:10]]
+    assert any(reasons)
+    assert not any("grainy" in words for why in reasons for words in why)
 
 
 @pytest.mark.req("REQ-06")
